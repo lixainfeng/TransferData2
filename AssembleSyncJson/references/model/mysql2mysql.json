@@ -1,0 +1,135 @@
+{
+	"job": {
+		"content": [{
+			"reader": {
+				"parameter": {
+					"password": "DT@Stack#123",
+					"customSql": "",
+					"startLocation": "",
+					"dtCenterSourceId": 3599,
+					"increColumn": "",
+					"column": [{
+						"customConverterType": "INT",
+						"name": "id",
+						"isPart": false,
+						"type": "INT",
+						"key": "id"
+					}, {
+						"customConverterType": "VARCHAR(255) ",
+						"name": "name",
+						"isPart": false,
+						"type": "VARCHAR(255) ",
+						"key": "name"
+					}, {
+						"customConverterType": "BIGINT",
+						"name": "length",
+						"isPart": false,
+						"type": "BIGINT",
+						"key": "length"
+					}, {
+						"customConverterType": "DOUBLE",
+						"name": "salary",
+						"isPart": false,
+						"type": "DOUBLE",
+						"key": "salary"
+					}, {
+						"customConverterType": "TIMESTAMP",
+						"name": "birthday",
+						"isPart": false,
+						"type": "TIMESTAMP",
+						"key": "birthday"
+					}],
+					"dtCenterSourceIds": [3599],
+					"connection": [{
+						"schema": "db_dtinsight_test",
+						"sourceId": 2153,
+						"password": "DT@Stack#123",
+						"jdbcUrl": ["jdbc:mysql://172.16.124.43:30307"],
+						"type": 1,
+						"table": ["t_dtinsight_test"],
+						"username": "drpeco"
+					}],
+					"sourceIds": [2153],
+					"username": "drpeco",
+					"dataSourceInfo": {
+						"dataSourceName": "dt_batch3_MYSQL",
+						"dataSourceType": 1
+					}
+				},
+				"name": "mysqlreader"
+			},
+			"writer": {
+				"parameter": {
+					"schema": "db_dtinsight_test",
+					"postSql": [],
+					"dtCenterSourceId": 3599,
+					"session": [],
+					"column": [{
+						"customConverterType": "INT",
+						"name": "id",
+						"isPart": false,
+						"type": "INT",
+						"key": "id"
+					}, {
+						"customConverterType": "VARCHAR",
+						"name": "name",
+						"isPart": false,
+						"type": "VARCHAR",
+						"key": "name"
+					}, {
+						"customConverterType": "BIGINT",
+						"name": "length",
+						"isPart": false,
+						"type": "BIGINT",
+						"key": "length"
+					}, {
+						"customConverterType": "DOUBLE",
+						"name": "salary",
+						"isPart": false,
+						"type": "DOUBLE",
+						"key": "salary"
+					}, {
+						"customConverterType": "TIMESTAMP",
+						"name": "birthday",
+						"isPart": false,
+						"type": "TIMESTAMP",
+						"key": "birthday"
+					}],
+					"dtCenterSourceIds": [3599],
+					"writeMode": "insert",
+					"dataSourceInfo": {
+						"dataSourceName": "dt_batch3_MYSQL",
+						"dataSourceType": 1
+					},
+					"password": "DT@Stack#123",
+					"connection": [{
+						"schema": "db_dtinsight_test",
+						"jdbcUrl": "jdbc:mysql://172.16.124.43:30307",
+						"table": ["t_dtinsight_test"]
+					}],
+					"sourceIds": [2153],
+					"username": "drpeco",
+					"preSql": []
+				},
+				"name": "mysqlwriter"
+			}
+		}],
+		"setting": {
+			"restore": {
+				"maxRowNumForCheckpoint": 0,
+				"isRestore": false,
+				"restoreColumnName": "",
+				"restoreColumnIndex": 0
+			},
+			"errorLimit": {
+				"record": 100
+			},
+			"speed": {
+				"readerChannel": 1,
+				"writerChannel": 1,
+				"bytes": 0,
+				"channel": 1
+			}
+		}
+	}
+}

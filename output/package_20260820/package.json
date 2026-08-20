@@ -1,0 +1,1 @@
+{"createTime":"2026-08-20 10:32:19","createUser":"admin@dtstack.com","dataSourceList":[{"dataSourceName":"红狼mysql","dataSourceType":1},{"dataSourceName":"zy_test001_HADOOP","dataSourceType":45}],"engineList":[{"engineType":1,"schema":"zy_test001"}],"packageDesc":"7任务打包","packageName":"BP_2026_08_20_28897eff","projectName":"zy_test001","tenantName":"DT_demo","userNameList":[]}

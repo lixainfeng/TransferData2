@@ -1,0 +1,143 @@
+{
+	"job": {
+		"content": [{
+			"reader": {
+				"parameter": {
+					"password": "DT@Stack#123",
+					"customSql": "",
+					"startLocation": "",
+					"dtCenterSourceId": 2487,
+					"increColumn": "",
+					"column": [{
+						"customConverterType": "nvarchar",
+						"name": "optname",
+						"isPart": false,
+						"type": "nvarchar",
+						"key": "optname"
+					}, {
+						"customConverterType": "bit",
+						"name": "value",
+						"isPart": false,
+						"type": "bit",
+						"key": "value"
+					}, {
+						"customConverterType": "int",
+						"name": "major_version",
+						"isPart": false,
+						"type": "int",
+						"key": "major_version"
+					}, {
+						"customConverterType": "int",
+						"name": "minor_version",
+						"isPart": false,
+						"type": "int",
+						"key": "minor_version"
+					}, {
+						"customConverterType": "int",
+						"name": "revision",
+						"isPart": false,
+						"type": "int",
+						"key": "revision"
+					}, {
+						"customConverterType": "int",
+						"name": "install_failures",
+						"isPart": false,
+						"type": "int",
+						"key": "install_failures"
+					}],
+					"dtCenterSourceIds": [2487],
+					"connection": [{
+						"sourceId": 3097,
+						"password": "DT@Stack#123",
+						"jdbcUrl": ["jdbc:sqlserver://;serverName=172.16.124.43;port=31433;databaseName=master"],
+						"table": ["[dbo].[MSreplication_options]"],
+						"username": "SA"
+					}],
+					"sourceIds": [3097],
+					"username": "SA",
+					"dataSourceInfo": {
+						"dataSourceName": "ceshi_sqlserver",
+						"dataSourceType": 3
+					}
+				},
+				"name": "sqlserverreader"
+			},
+			"writer": {
+				"parameter": {
+					"postSql": [],
+					"password": "DT@Stack#123",
+					"dtCenterSourceId": 2487,
+					"session": [],
+					"column": [{
+						"customConverterType": "nvarchar",
+						"name": "optname",
+						"isPart": false,
+						"type": "nvarchar",
+						"key": "optname"
+					}, {
+						"customConverterType": "bit",
+						"name": "value",
+						"isPart": false,
+						"type": "bit",
+						"key": "value"
+					}, {
+						"customConverterType": "int",
+						"name": "major_version",
+						"isPart": false,
+						"type": "int",
+						"key": "major_version"
+					}, {
+						"customConverterType": "int",
+						"name": "minor_version",
+						"isPart": false,
+						"type": "int",
+						"key": "minor_version"
+					}, {
+						"customConverterType": "int",
+						"name": "revision",
+						"isPart": false,
+						"type": "int",
+						"key": "revision"
+					}, {
+						"customConverterType": "int",
+						"name": "install_failures",
+						"isPart": false,
+						"type": "int",
+						"key": "install_failures"
+					}],
+					"dtCenterSourceIds": [2487],
+					"connection": [{
+						"jdbcUrl": "jdbc:sqlserver://;serverName=172.16.124.43;port=31433;databaseName=master",
+						"table": ["[dbo].[MSreplication_options]"]
+					}],
+					"writeMode": "insert",
+					"sourceIds": [3097],
+					"username": "SA",
+					"preSql": [],
+					"dataSourceInfo": {
+						"dataSourceName": "ceshi_sqlserver",
+						"dataSourceType": 3
+					}
+				},
+				"name": "sqlserverwriter"
+			}
+		}],
+		"setting": {
+			"restore": {
+				"maxRowNumForCheckpoint": 0,
+				"isRestore": false,
+				"restoreColumnName": "",
+				"restoreColumnIndex": 0
+			},
+			"errorLimit": {
+				"record": 100
+			},
+			"speed": {
+				"readerChannel": 1,
+				"writerChannel": 1,
+				"bytes": 0,
+				"channel": 1
+			}
+		}
+	}
+}

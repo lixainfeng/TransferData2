@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TransferData2 Config Editor</title>
+<link rel="stylesheet" href="/static/css/style.css?v=3">
+<!-- Handsontable -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@15.0.0/dist/handsontable.full.min.css">
+</head>
+<body>
+
+<!-- ========== Header ========== -->
+<header class="header">
+  <div class="header-left">
+    <svg class="header-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="3" width="20" height="24" rx="3" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+      <path d="M14 3v5a3 3 0 003 3h5" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+      <rect x="12" y="18" width="21" height="16" rx="3" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/>
+      <path d="M26 18v4a2 2 0 002 2h4" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/>
+      <path d="M3 14l5 4L3 22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>任务迁移</h1>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-header" id="btn-import" onclick="showImportDialog()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      导入配置
+    </button>
+    <button class="btn btn-header" id="btn-migrate" onclick="showMigrateDialog()" title="从 DataWorks / 海豚调度等外部中台导出 JSON 一键迁移">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 019-9 9 9 0 016.36 2.64L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 01-9 9 9 9 0 01-6.36-2.64L3 16"/><path d="M3 21v-5h5"/></svg>
+      外部中台导入
+    </button>
+    <button class="btn btn-header" onclick="showFlowchart()">查看流程图</button>
+    <button class="btn btn-header" onclick="openGuidePage('tab1')">流程说明</button>
+    <button class="btn btn-header btn-db-config" onclick="showDbConfig()" title="配置源数据库连接信息">⚙ 数据源配置</button>
+    <button class="btn btn-header" onclick="showVersionMgr()" title="管理 publicService_info 版本">📋 版本管理</button>
+    <button class="btn btn-header" id="btn-run" onclick="runPipeline()">生成发布包</button>
+  </div>
+</header>
+
+<!-- ========== Main Content ========== -->
+<main class="main">
+
+  <!-- Tabs -->
+  <nav class="tabs" id="tab-nav">
+    <button class="tab active" data-tab="0">
+      <span class="tab-num">1</span> 数栈初始化
+      <span class="tab-badge" id="badge-0"></span>
+    </button>
+    <button class="tab" data-tab="1">
+      <span class="tab-num">2</span> 数据源
+      <span class="tab-badge" id="badge-1"></span>
+    </button>
+    <button class="tab" data-tab="2">
+      <span class="tab-num">3</span> 任务调度
+      <span class="tab-badge" id="badge-2"></span>
+    </button>
+    <button class="tab" data-tab="3">
+      <span class="tab-num">4</span> 任务脚本
+      <span class="tab-badge" id="badge-3"></span>
+    </button>
+  </nav>
+
+  <!-- Tab Panels -->
+  <div class="tab-content" id="tab-content">
+
+    <!-- ===== Panel 0: 数栈初始化 ===== -->
+    <section class="panel active" data-panel="0">
+      <div class="panel-header">
+        <h2>数栈初始化 — 公共参数配置</h2>
+        <span class="help-tip" title="配置 DTStack 租户和项目的基础信息。每个 key-value 对对应一行配置。后续将通过 auto_fetch_params 脚本自动获取 tenantId、projectId 等参数（目录已预留）。">?</span>
+        <span class="reserved-badge" title="后续将通过 auto_fetch_params 脚本自动获取">预留自动获取</span>
+        <span style="flex:1"></span>
+        <button class="btn btn-guide" onclick="showGuide()">查看流程指南</button>
+      </div>
+      <div class="panel-body">
+        <!-- 快捷选择区域 -->
+        <div class="quick-select-area" id="quick-select-area">
+          <div class="form-group" style="margin-bottom:10px">
+            <label>租户选择 <span class="hint-text">（选择后自动填充 tenantId）</span></label>
+            <div style="display:flex;gap:8px">
+              <div class="searchable-select" id="searchable-tenant" style="flex:1">
+                <input type="text" class="ss-input" id="ss-tenant-input" placeholder="搜索租户名称..." autocomplete="off" onfocus="openSearchable('tenant')" oninput="filterSearchable('tenant')">
+                <div class="ss-dropdown" id="ss-tenant-dropdown"></div>
+              </div>
+              <select id="select-tenant" onchange="onTenantSelect()" hidden></select>
+              <button class="btn btn-outline btn-sm" onclick="fetchTenants(true)" style="white-space:nowrap">刷新</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>项目选择 <span class="hint-text">（选择后自动填充 projectId）</span></label>
+            <div style="display:flex;gap:8px">
+              <div class="searchable-select" id="searchable-project" style="flex:1">
+                <input type="text" class="ss-input" id="ss-project-input" placeholder="搜索项目名称..." autocomplete="off" onfocus="openSearchable('project')" oninput="filterSearchable('project')">
+                <div class="ss-dropdown" id="ss-project-dropdown"></div>
+              </div>
+              <select id="select-project" onchange="onProjectSelect()" hidden></select>
+              <button class="btn btn-outline btn-sm" onclick="fetchProjects(STATE.publicInfo.tenantId)" style="white-space:nowrap">刷新</button>
+            </div>
+          </div>
+          <div style="color:var(--text-muted);font-size:11px;margin-bottom:14px" id="fetch-status"></div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>任务目录 <span class="hint-text">（选择后自动填充 nodePid）</span></label>
+            <div style="display:flex;gap:8px">
+              <select id="select-catalogue" onchange="onCatalogueSelect()" style="flex:1;padding:8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px">
+                <option value="">请先选择租户和项目</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="fetchCatalogue(STATE.publicInfo.tenantId, STATE.publicInfo.projectId)" style="white-space:nowrap">刷新</button>
+            </div>
+          </div>
+        </div>
+        <div id="public-info-table"><!-- Rendered by JS --></div>
+        <button class="btn btn-outline btn-sm" onclick="addPublicInfoRow()">+ 添加参数</button>
+        <button class="btn btn-outline btn-sm" onclick="autoFetchParams()" style="margin-left:12px">获取参数</button>
+        <button class="btn btn-outline btn-sm btn-danger" onclick="showDeleteKeyDialog()" style="margin-left:12px">删除参数</button>
+      </div>
+    </section>
+
+    <!-- ===== Panel 1: 数据源 ===== -->
+    <section class="panel" data-panel="1">
+      <div class="panel-header">
+        <h2>数据源初始化 — JDBC / HDFS 连接配置</h2>
+        <span class="help-tip" title="手动填写数据源名称和类型后，后续可通过「获取 JSON」按钮自动拉取连接内容。当前请手动编辑 JSON 或使用模板。">?</span>
+        <span class="reserved-badge" title="从源数据库拉取数据源配置">从数据库获取</span>
+        <span style="flex:1"></span>
+        <select id="ds-fetch-tenant" style="width:160px;font-size:12px;padding:4px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text)" onchange="onDsFetchTenantChange()"><option value="">选择租户</option></select>
+        <select id="ds-fetch-project" style="width:160px;font-size:12px;padding:4px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin:0 8px" onchange=""><option value="">选择项目</option></select>
+        <button class="btn btn-header-import btn-xs" onclick="fetchDsFromDB()" title="从源数据库拉取数据源配置">获取数据源</button>
+        <button class="btn btn-guide" onclick="showGuide()">查看流程指南</button>
+      </div>
+      <div class="panel-body panel-split">
+        <div class="split-list" id="ds-list"><!-- Rendered by JS --></div>
+        <div class="split-editor" id="ds-editor">
+          <div class="form-group">
+            <label>数据源名称</label>
+            <input type="text" id="ds-name" placeholder="如: zy_test_MYSQL">
+          </div>
+          <div class="form-group">
+            <label>数据源类型</label>
+            <select id="ds-type">
+              <!-- 由 JS 从 DS_TYPES 动态生成 -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label>内容 (JSON)
+              <span class="hint-text" style="font-weight:400"> — 后续支持根据名称+类型自动获取</span>
+            </label>
+            <div class="template-btns" id="ds-template-btns">
+              <!-- 由 JS 从 DS_TYPES 动态生成 -->
+              <button class="btn btn-outline btn-xs" onclick="autoFetchDsContent()" id="btn-auto-fetch-ds">获取 JSON</button>
+            </div>
+            <textarea id="ds-content" rows="16" placeholder='{"dataSourceName":"...","dataSourceType":1,...}'></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-sm" onclick="saveDataSource()">保存</button>
+            <button class="btn btn-outline btn-sm" id="ds-cancel" onclick="cancelDsEdit()" style="display:none">取消</button>
+            <button class="btn btn-outline btn-sm btn-danger" onclick="deleteDataSource()">删除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 数据源类型注册表面板 -->
+      <div class="reg-panel" id="ds-registry-panel">
+        <div class="reg-panel-header" onclick="toggleRegistryPanel('ds-registry-panel')">
+          <span class="reg-toggle-icon">▶</span>
+          <h3>数据源类型注册表</h3>
+          <span class="help-tip" title="管理可用的数据源类型。新增类型后下拉框和模板按钮会自动更新。删除不会影响已配置的数据源。">?</span>
+          <span class="reg-count" id="ds-reg-count"></span>
+        </div>
+        <div class="reg-panel-body" style="display:none">
+          <table class="reg-table">
+            <thead>
+              <tr><th>类型ID</th><th>名称</th><th>模板预览</th><th>操作</th></tr>
+            </thead>
+            <tbody id="ds-type-registry-table"><!-- JS 渲染 --></tbody>
+          </table>
+          <div class="reg-add-form">
+            <h4>新增数据源类型</h4>
+            <div class="reg-add-row">
+              <input type="text" id="reg-ds-id" placeholder="类型ID (数字, 如 6)">
+              <input type="text" id="reg-ds-label" placeholder="名称 (如 ClickHouse)">
+              <button class="btn btn-primary btn-xs" onclick="addDsType()">添加</button>
+              <button class="btn btn-outline btn-xs" id="reg-ds-cancel" onclick="resetDsForm()" style="display:none">取消</button>
+            </div>
+            <textarea id="reg-ds-template" rows="4" placeholder='模板 JSON (可选, 如: {"dataSourceName":"","dataSourceType":6,"jdbc":"jdbc:clickhouse://HOST:8123/DB"})'></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Panel 2: 任务调度 (Handsontable) ===== -->
+    <section class="panel" data-panel="2">
+      <div class="panel-header">
+        <h2>任务列表清单 — 调度与依赖配置</h2>
+        <span class="help-tip" title="类 Excel 表格编辑器。支持：双击编辑、下拉选择任务类型和调度类型、右键菜单删除行、Ctrl+C/V 复制粘贴。在空白行输入即可新增任务。">?</span>
+        <span style="flex:1"></span>
+        <button class="btn btn-guide" onclick="showGuide()">查看流程指南</button>
+      </div>
+      <div class="panel-body" style="padding:0;overflow:hidden">
+        <div class="hot-tablebar">
+          <button class="btn btn-outline btn-sm" onclick="hotAddRow()">+ 添加行</button>
+          <button class="btn btn-outline btn-sm btn-danger" onclick="showDeleteRowDialog()">删除行</button>
+          <button class="btn btn-outline btn-sm" onclick="showUploadTemplateDialog()">上传模板</button>
+          <span class="hint-text">双击编辑 | 任务类型/调度类型可下拉选择 | 右键删除行</span>
+        </div>
+        <div id="schedule-hot"></div>
+      </div>
+    </section>
+
+    <!-- ===== Panel 3: 任务脚本 ===== -->
+    <section class="panel" data-panel="3">
+      <div class="panel-header">
+        <h2>任务脚本清单 — 任务执行内容</h2>
+        <span class="help-tip" title="配置每个任务的执行脚本。数据同步任务填写 fields 字段映射和分区信息；SQL 任务填写 sqlText 和 taskParams。JSON 格式。可使用模板快速填充。">?</span>
+        <span style="flex:1"></span>
+        <button class="btn btn-guide" onclick="showGuide()">查看流程指南</button>
+      </div>
+      <div class="panel-body panel-split">
+        <div class="split-list" id="script-list"><!-- Rendered by JS --></div>
+        <div class="split-editor" id="script-editor">
+          <div class="form-group">
+            <label>任务名称</label>
+            <input type="text" id="script-name" placeholder="如: mysql2hive_01">
+          </div>
+          <div class="form-group">
+            <label>目标项目</label>
+            <input type="text" id="script-project" placeholder="如: zy_test">
+          </div>
+          <div class="form-group">
+            <label>任务格式</label>
+            <select id="script-format" onchange="onScriptFormatChange()">
+              <!-- 由 JS 从 SCRIPT_FORMATS 动态生成 -->
+            </select>
+          </div>
+
+          <!-- Data Sync fields -->
+          <div id="script-datasync-section" class="script-format-section">
+            <div class="form-group">
+              <label>是否新格式 (含 源名称/目标名称 列)</label>
+              <select id="script-newfmt">
+                <option value="1">是 (新格式)</option>
+                <option value="0">否 (旧格式)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fields 字段映射 (JSON)</label>
+              <textarea id="script-fields" rows="10" placeholder='[{"源字段":"id","目标字段":"id","是否映射":"1"},...]'></textarea>
+            </div>
+            <div class="form-group">
+              <label>分区字段 (JSON, 可选)</label>
+              <textarea id="script-partition" rows="4" placeholder='{"分区字段名":"pt","分区字段类型":"string","目标表表名":"sftest01"}'></textarea>
+            </div>
+          </div>
+
+          <!-- SQL section -->
+          <div id="script-sql-section" class="script-format-section" style="display:none">
+            <div class="form-group">
+              <label>sqlText</label>
+              <textarea id="script-sqltext" rows="10" placeholder="SELECT ... FROM ..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>taskParams (JSON, 可选)</label>
+              <textarea id="script-taskparams" rows="4" placeholder='{"key":"value",...}'></textarea>
+            </div>
+          </div>
+
+          <!-- Virtual Node section -->
+          <div id="script-virtual-section" class="script-format-section" style="display:none">
+            <p class="hint-text">虚节点无脚本内容，仅作为任务调度的占位节点。</p>
+          </div>
+
+          <div class="template-btns">
+            <button class="btn btn-outline btn-xs" onclick="applyScriptTemplate('data_sync_new')">数据同步 (新格式)</button>
+            <button class="btn btn-outline btn-xs" onclick="applyScriptTemplate('data_sync_old')">数据同步 (旧格式)</button>
+            <button class="btn btn-outline btn-xs" onclick="applyScriptTemplate('sql')">SQL 模板</button>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary btn-sm" onclick="saveScript()">保存</button>
+            <button class="btn btn-outline btn-sm" id="script-cancel" onclick="cancelScriptEdit()" style="display:none">取消</button>
+            <button class="btn btn-outline btn-sm btn-danger" onclick="deleteScript()">删除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 任务格式注册表面板 -->
+      <div class="reg-panel" id="script-format-registry-panel">
+        <div class="reg-panel-header" onclick="toggleRegistryPanel('script-format-registry-panel')">
+          <span class="reg-toggle-icon">▶</span>
+          <h3>任务格式注册表</h3>
+          <span class="help-tip" title="管理可用的任务格式。新增格式后下拉框自动更新。如需为新格式添加表单分区，需要同时修改 HTML 和 __SCRIPT_BUILDERS。">?</span>
+          <span class="reg-count" id="fmt-reg-count"></span>
+        </div>
+        <div class="reg-panel-body" style="display:none">
+          <table class="reg-table">
+            <thead>
+              <tr><th>格式ID</th><th>名称</th><th>分区ID</th><th>操作</th></tr>
+            </thead>
+            <tbody id="script-format-registry-table"><!-- JS 渲染 --></tbody>
+          </table>
+          <div class="reg-add-form">
+            <h4>新增任务格式</h4>
+            <div class="reg-add-row">
+              <input type="text" id="reg-fmt-id" placeholder="格式ID (如 python)">
+              <input type="text" id="reg-fmt-label" placeholder="名称 (如 Python 脚本)">
+              <button class="btn btn-primary btn-xs" onclick="addScriptFormat()">添加</button>
+              <button class="btn btn-outline btn-xs" id="reg-fmt-cancel" onclick="resetFmtForm()" style="display:none">取消</button>
+            </div>
+            <input type="text" id="reg-fmt-sections" placeholder="分区ID（逗号分隔, 如: script-python-section）">
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ========== Preview Modal ========== -->
+<div class="modal-overlay" id="preview-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>配置预览</h2>
+      <button class="modal-close" onclick="hidePreview()">&times;</button>
+    </div>
+    <div class="modal-body" id="preview-body">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hidePreview()">取消</button>
+      <button class="btn btn-primary" id="preview-confirm-generate" onclick="confirmGenerate()">确认并生成</button>
+      <button class="btn btn-danger" id="preview-confirm-run" onclick="confirmRun()">确认并执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Flowchart Modal ========== -->
+<div class="modal-overlay" id="flowchart-overlay" style="display:none">
+  <div class="modal-box flowchart-box">
+    <div class="modal-header">
+      <h2>处理流程</h2>
+      <button class="modal-close" onclick="hideFlowchart()">&times;</button>
+    </div>
+    <div class="modal-body" id="flowchart-body">
+      <svg viewBox="0 0 680 620" class="flowchart-svg">
+        <!-- ① 配置文件 -->
+        <rect x="190" y="10" width="300" height="90" rx="8" fill="#0f3460" stroke="#e94560" stroke-width="2"/>
+        <text x="340" y="38" text-anchor="middle" fill="#e94560" font-size="13" font-weight="bold">① publicService_info.xlsx</text>
+        <text x="340" y="58" text-anchor="middle" fill="#a0b0c0" font-size="11">1-数栈初始化 | 2-数据源初始化</text>
+        <text x="340" y="76" text-anchor="middle" fill="#a0b0c0" font-size="11">3-任务列表清单 | 4-任务脚本清单</text>
+        <line x1="340" y1="100" x2="340" y2="125" stroke="#e94560" stroke-width="1.5" marker-end="url(#arrowRed)"/>
+
+        <!-- 分类 -->
+        <rect x="245" y="125" width="190" height="26" rx="4" fill="#1a1a2e" stroke="#4a5568" stroke-width="1"/>
+        <text x="340" y="143" text-anchor="middle" fill="#94a3b8" font-size="11">按任务类型分类</text>
+        <line x1="250" y1="151" x2="160" y2="176" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrowGray)"/>
+        <line x1="430" y1="151" x2="520" y2="176" stroke="#4a5568" stroke-width="1.2" marker-end="url(#arrowGray)"/>
+
+        <!-- ②a AssembleSyncJson -->
+        <rect x="50" y="178" width="220" height="80" rx="8" fill="#1a1a2e" stroke="#16a085" stroke-width="2"/>
+        <text x="160" y="206" text-anchor="middle" fill="#16a085" font-size="13" font-weight="bold">②a AssembleSyncJson</text>
+        <text x="160" y="226" text-anchor="middle" fill="#a0b0c0" font-size="11">处理：数据同步 / 虚节点</text>
+        <text x="160" y="246" text-anchor="middle" fill="#718096" font-size="10">输出 → resoult/*.json</text>
+
+        <!-- ②b AssembleScriptJson -->
+        <rect x="410" y="178" width="220" height="80" rx="8" fill="#1a1a2e" stroke="#f39c12" stroke-width="2"/>
+        <text x="520" y="206" text-anchor="middle" fill="#f39c12" font-size="13" font-weight="bold">②b AssembleScriptJson</text>
+        <text x="520" y="226" text-anchor="middle" fill="#a0b0c0" font-size="11">处理：SparkSql / FlinkSql 等</text>
+        <text x="520" y="246" text-anchor="middle" fill="#718096" font-size="10">输出 → resoult/*.json</text>
+
+        <!-- 汇聚线 -->
+        <line x1="160" y1="258" x2="160" y2="295" stroke="#16a085" stroke-width="1.2"/>
+        <line x1="520" y1="258" x2="520" y2="295" stroke="#f39c12" stroke-width="1.2"/>
+        <line x1="160" y1="295" x2="520" y2="295" stroke="#4a5568" stroke-width="1.2"/>
+        <line x1="340" y1="295" x2="340" y2="320" stroke="#e94560" stroke-width="1.5" marker-end="url(#arrowRed)"/>
+
+        <!-- ③ AssembleSyncReleasePackage -->
+        <rect x="190" y="322" width="300" height="80" rx="8" fill="#1a1a2e" stroke="#e94560" stroke-width="2"/>
+        <text x="340" y="350" text-anchor="middle" fill="#e94560" font-size="13" font-weight="bold">③ AssembleSyncReleasePackage</text>
+        <text x="340" y="370" text-anchor="middle" fill="#a0b0c0" font-size="11">汇总任务 JSON → 组装 DTStack 发布包</text>
+        <text x="340" y="390" text-anchor="middle" fill="#718096" font-size="10">package.json | task_catalogue.json | task.xls | tasks/</text>
+        <line x1="340" y1="402" x2="340" y2="435" stroke="#e94560" stroke-width="1.5" marker-end="url(#arrowRed)"/>
+
+        <!-- ④ 输出 -->
+        <rect x="140" y="437" width="400" height="110" rx="8" fill="#16213e" stroke="#2ecc71" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="340" y="465" text-anchor="middle" fill="#2ecc71" font-size="14" font-weight="bold">④ output/{timestamp}/</text>
+        <text x="340" y="490" text-anchor="middle" fill="#a0b0c0" font-size="11">sync_package_YYYYMMDD_HHMMSS/</text>
+        <text x="340" y="510" text-anchor="middle" fill="#718096" font-size="10">├── package.json      ── 数据源 &amp; 引擎信息</text>
+        <text x="340" y="526" text-anchor="middle" fill="#718096" font-size="10">├── task_catalogue.json ── 任务目录树</text>
+        <text x="340" y="542" text-anchor="middle" fill="#718096" font-size="10">├── task.xls           ── 调度配置</text>
+
+        <!-- Legend -->
+        <rect x="50" y="568" width="12" height="12" rx="3" fill="#e94560"/>
+        <text x="68" y="579" fill="#a0b0c0" font-size="10">配置/汇总</text>
+        <rect x="150" y="568" width="12" height="12" rx="3" fill="#16a085"/>
+        <text x="168" y="579" fill="#a0b0c0" font-size="10">同步任务</text>
+        <rect x="250" y="568" width="12" height="12" rx="3" fill="#f39c12"/>
+        <text x="268" y="579" fill="#a0b0c0" font-size="10">SQL任务</text>
+        <rect x="350" y="568" width="12" height="12" rx="3" fill="#2ecc71"/>
+        <text x="368" y="579" fill="#a0b0c0" font-size="10">最终产物</text>
+
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#e94560"/>
+          </marker>
+          <marker id="arrowGray" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4a5568"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Directory Select Modal ========== -->
+<div class="modal-overlay" id="dir-select-overlay" style="display:none">
+  <div class="modal-box" style="width:480px">
+    <div class="modal-header">
+      <h2>选择版本 & 输出目录</h2>
+      <button class="modal-close" onclick="hideDirSelect()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:16px">
+        <label>使用版本 <span class="hint-text">（选择用哪个 publicService_info 版本执行流水线）</span></label>
+        <select id="dir-version-select" style="width:100%;padding:8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px">
+          <option value="">最新版本（默认）</option>
+        </select>
+      </div>
+      <p class="dir-hint">请指定本次执行产物的存放目录名称（留空则使用默认时间戳）</p>
+      <div class="form-group">
+        <label>目录名称</label>
+        <input type="text" id="dir-name" class="dir-input" placeholder="YYYYMMDD_HHMMSS">
+      </div>
+      <div class="dir-path-preview" id="dir-path-preview">
+        将生成到: <strong>output/</strong><span id="dir-path-display"></span>
+      </div>
+      <div class="dir-default-note">
+        默认名称: <code id="dir-default-name"></code>（自动按当前时间生成）
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideDirSelect()">取消</button>
+      <button class="btn btn-danger" onclick="confirmDirAndRun()">确认并执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Log Panel ========== -->
+<section class="log-panel" id="log-panel">
+  <div class="log-header">
+    <h3>执行日志</h3>
+    <button class="btn btn-outline btn-xs log-btn" onclick="clearLogs()">清空</button>
+    <button class="btn btn-outline btn-xs log-btn" onclick="toggleLogCollapse()" id="btn-toggle-log">收起</button>
+    <button class="log-close" onclick="closeLogPanel()" title="关闭">&times;</button>
+  </div>
+  <pre id="log-output"></pre>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/handsontable@15.0.0/dist/handsontable.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="/static/js/app.js?v=12"></script>
+
+<!-- ========== 流程指南 Modal ========== -->
+<div class="modal-overlay" id="guide-overlay" style="display:none">
+  <div class="modal-box guide-box">
+    <div class="modal-header">
+      <h2 id="guide-title">流程指南</h2>
+      <button class="modal-close" onclick="hideGuide()">&times;</button>
+    </div>
+    <div class="modal-body" id="guide-body">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="modal-footer">
+      <a href="/static/guide/index.html" target="_blank" class="btn btn-outline btn-sm">在新页面中查看</a>
+      <button class="btn btn-outline" onclick="hideGuide()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 上传模板弹窗 -->
+<div class="modal-overlay" id="upload-template-overlay" style="display:none">
+  <div class="modal-box" style="width:480px">
+    <div class="modal-header">
+      <h2>任务调度模板</h2>
+      <button class="modal-close" onclick="hideUploadTemplateDialog()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="dir-hint">下载当前表格作为 Excel 模板，在本地编辑后上传覆盖</p>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button class="btn btn-primary" onclick="downloadTemplate()" style="flex:1">下载模板</button>
+        <label class="btn btn-outline" style="flex:1;cursor:pointer;text-align:center">
+          上传文件
+          <input type="file" id="template-file-input" accept=".xlsx,.xls" hidden onchange="uploadTemplate()">
+        </label>
+      </div>
+      <div class="hint-text" id="upload-template-msg" style="margin-top:12px;display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideUploadTemplateDialog()">关闭</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 图片放大模态框 -->
+<div class="img-zoom-overlay" id="imgZoom" onclick="closeGuideImage()">
+  <img id="imgZoomSrc" src="" alt="放大图片">
+</div>
+
+<!-- 删除参数弹窗 -->
+<div class="modal-overlay" id="delete-key-overlay" style="display:none">
+  <div class="modal-box" style="width:420px">
+    <div class="modal-header">
+      <h2>删除参数</h2>
+      <button class="modal-close" onclick="hideDeleteKeyDialog()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="dir-hint">请输入要删除的参数 Key 名称</p>
+      <div class="form-group">
+        <label>Key</label>
+        <input type="text" id="delete-key-input" placeholder="如: tenantId">
+      </div>
+      <div class="hint-text" id="delete-key-error" style="color:var(--danger);display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideDeleteKeyDialog()">取消</button>
+      <button class="btn btn-danger" onclick="confirmDeleteKey()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用确认删除弹窗 -->
+<div class="modal-overlay" id="confirm-delete-overlay" style="display:none">
+  <div class="modal-box" style="width:420px">
+    <div class="modal-header">
+      <h2 id="confirm-delete-title">确认删除</h2>
+      <button class="modal-close" onclick="hideConfirmDelete()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-delete-msg" style="font-size:14px;color:var(--text-secondary)"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideConfirmDelete()">取消</button>
+      <button class="btn btn-danger" id="confirm-delete-btn">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 删除调度行弹窗 -->
+<div class="modal-overlay" id="delete-row-overlay" style="display:none">
+  <div class="modal-box" style="width:420px">
+    <div class="modal-header">
+      <h2>删除调度行</h2>
+      <button class="modal-close" onclick="hideDeleteRowDialog()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="dir-hint">请输入要删除的行号（从 1 开始）</p>
+      <div class="form-group">
+        <label>行号</label>
+        <input type="number" id="delete-row-input" min="1" placeholder="如: 3">
+      </div>
+      <div class="hint-text" id="delete-row-error" style="color:var(--danger);display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="hideDeleteRowDialog()">取消</button>
+      <button class="btn btn-danger" onclick="confirmDeleteRow()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入配置弹窗 -->
+<div class="modal-overlay" id="import-overlay" style="display:none">
+  <div class="modal-box" style="width:480px">
+    <div class="modal-header">
+      <h2>导入任务配置</h2>
+      <button class="modal-close" onclick="closeImportDialog()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="import-step">
+        <div class="import-step-num">1</div>
+        <div>
+          <p style="font-weight:600;margin-bottom:4px">生成配置模板</p>
+          <p style="color:var(--text-muted);font-size:12px">基于当前 Web 页面已填写的配置，生成一份 Excel 模板文件</p>
+          <button class="btn btn-header-import" onclick="generateAndDownload()" style="margin-top:10px">生成并下载模板</button>
+        </div>
+      </div>
+      <div class="import-divider"><span>或</span></div>
+      <div class="import-step">
+        <div class="import-step-num">2</div>
+        <div>
+          <p style="font-weight:600;margin-bottom:4px">上传已填充的配置</p>
+          <p style="color:var(--text-muted);font-size:12px">将本地编辑完成的 Excel 文件上传，自动加载到页面各 Tab</p>
+          <div class="import-upload-zone" id="import-upload-zone" onclick="document.getElementById('import-file-input').click()">
+            <input type="file" id="import-file-input" accept=".xlsx" hidden onchange="onImportFileSelect(this)">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p id="import-file-name" style="color:var(--text-muted);font-size:12px;margin-top:6px">点击选择文件，或拖拽到此处</p>
+            <p id="import-file-info" style="color:var(--accent);font-size:12px;margin-top:2px;display:none"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeImportDialog()">取消</button>
+      <button class="btn btn-primary" id="btn-import-confirm" onclick="confirmImport()" disabled>确认导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 外部中台迁移导入弹窗 -->
+<div class="modal-overlay" id="migrate-overlay" style="display:none">
+  <div class="modal-box" style="width:520px">
+    <div class="modal-header">
+      <h2>外部中台迁移导入</h2>
+      <button class="modal-close" onclick="closeMigrateDialog()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-muted);font-size:12px;margin-bottom:14px">
+        上传 DataWorks / 海豚调度（DolphinScheduler）等外部中台的导出 JSON，自动解析并填充
+        <b>任务调度</b>（Tab3）与<b>任务脚本</b>（Tab4）。数栈初始化（Tab1）、数据源（Tab2）与目标项目
+        从目标端获取后手动补充。
+      </p>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>源平台</label>
+        <select id="migrate-platform" style="width:100%;padding:8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px">
+          <option value="auto">自动识别</option>
+          <option value="dolphinscheduler">海豚调度（DolphinScheduler）</option>
+          <option value="dataworks">DataWorks</option>
+        </select>
+      </div>
+      <div class="import-upload-zone" id="migrate-upload-zone" onclick="document.getElementById('migrate-file-input').click()">
+        <input type="file" id="migrate-file-input" accept=".json" hidden onchange="onMigrateFileSelect(this)">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p id="migrate-file-name" style="color:var(--text-muted);font-size:12px;margin-top:6px">点击选择导出 JSON 文件</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeMigrateDialog()">取消</button>
+      <button class="btn btn-primary" id="btn-migrate-confirm" onclick="confirmMigrate()" disabled>开始解析</button>
+    </div>
+  </div>
+</div>
+
+<!-- 数据库配置弹窗 -->
+<div class="modal-overlay" id="db-config-overlay" style="display:none">
+  <div class="modal-box" style="width:480px">
+    <div class="modal-header">
+      <h2>源数据库连接配置</h2>
+      <button class="modal-close" onclick="closeDbConfig()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>主机地址 (host)</label>
+        <input type="text" id="dbcfg-host" placeholder="172.16.122.28">
+      </div>
+      <div style="display:flex;gap:12px">
+        <div class="form-group" style="flex:1">
+          <label>端口</label>
+          <input type="number" id="dbcfg-port" value="3306">
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div class="form-group" style="flex:2">
+          <label>用户名 (user)</label>
+          <input type="text" id="dbcfg-user" placeholder="drpeco">
+        </div>
+        <div class="form-group" style="flex:1">
+          <label>密码</label>
+          <input type="text" id="dbcfg-password">
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:8px">
+        此配置用于 Tab1 租户/项目联动查询 和 Tab2 从数据库获取数据源。
+      </p>
+      <div id="dbcfg-msg" style="display:none;margin-top:8px;padding:8px;border-radius:var(--radius-sm);font-size:12px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeDbConfig()">取消</button>
+      <button class="btn btn-primary" onclick="saveDbConfig()">保存并测试连接</button>
+    </div>
+  </div>
+</div>
+
+<!-- 版本管理弹窗 -->
+<div class="modal-overlay" id="version-mgr-overlay" style="display:none">
+  <div class="modal-box" style="width:900px;max-height:85vh;overflow-y:auto">
+    <div class="modal-header">
+      <h2>版本管理 — publicService_info.xlsx</h2>
+      <button class="modal-close" onclick="closeVersionMgr()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn btn-outline btn-sm" onclick="compareVersions()" id="btn-compare" disabled>对比选中版本</button>
+        <span style="flex:1"></span>
+        <span style="font-size:12px;color:var(--text-muted)" id="vm-status"></span>
+      </div>
+      <div id="version-list" style="max-height:50vh;overflow-y:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px" id="version-table">
+          <thead>
+            <tr style="background:var(--bg-card);text-align:left">
+              <th style="padding:8px;width:30px"><input type="checkbox" id="vm-select-all" onchange="toggleAllVersion(this)"></th>
+              <th style="padding:8px">文件名</th>
+              <th style="padding:8px;width:120px">时间</th>
+              <th style="padding:8px;width:80px">大小</th>
+              <th style="padding:8px;width:80px">租户</th>
+              <th style="padding:8px;width:80px">项目</th>
+              <th style="padding:8px;width:60px">任务</th>
+              <th style="padding:8px;width:130px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="version-tbody"></tbody>
+        </table>
+      </div>
+      <div id="compare-result" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:12px">
+        <h3 style="font-size:14px;margin-bottom:8px">版本对比结果</h3>
+        <div id="compare-content" style="font-size:12px;max-height:30vh;overflow-y:auto"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeVersionMgr()">关闭</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

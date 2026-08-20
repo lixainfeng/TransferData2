@@ -1,0 +1,94 @@
+{
+	"job": {
+		"content": [{
+			"reader": {
+				"parameter": {
+					"dtCenterSourceId": 2031,
+					"feNodes": ["172.16.115.254:18030", "172.16.112.99:18030", "172.16.113.225:18030"],
+					"column": [{
+						"customConverterType": "int",
+						"name": "id",
+						"isPart": false,
+						"type": "int",
+						"key": "id"
+					}],
+					"dtCenterSourceIds": [2031],
+					"url": "jdbc:mysql:loadbalance://172.16.115.254:19030,172.16.112.99:19030,172.16.113.225:1903",
+					"dataSourceInfo": {
+						"dataSourceName": "dt_batch3_STARROCKS",
+						"dataSourceType": 118
+					},
+					"password": "",
+					"database": "an_ceshi",
+					"customSql": "",
+					"startLocation": "",
+					"increColumn": "",
+					"connection": [{
+						"sourceId": 1035,
+						"schema": "an_ceshi",
+						"password": "",
+						"jdbcUrl": ["jdbc:mysql:loadbalance://172.16.115.254:19030,172.16.112.99:19030,172.16.113.225:1903"],
+						"table": ["an_c10"],
+						"username": "root"
+					}],
+					"table": "an_c10",
+					"sourceIds": [1035],
+					"username": "root"
+				},
+				"name": "starrocksreader"
+			},
+			"writer": {
+				"parameter": {
+					"schema": "an_ceshi",
+					"postSql": [],
+					"dtCenterSourceId": 2031,
+					"session": [],
+					"feNodes": ["172.16.115.254:18030", "172.16.112.99:18030", "172.16.113.225:18030"],
+					"column": [{
+						"customConverterType": "int",
+						"name": "id",
+						"isPart": false,
+						"type": "int",
+						"key": "id"
+					}],
+					"dtCenterSourceIds": [2031],
+					"writeMode": "update",
+					"url": "jdbc:mysql:loadbalance://172.16.115.254:19030,172.16.112.99:19030,172.16.113.225:1903",
+					"dataSourceInfo": {
+						"dataSourceName": "dt_batch3_STARROCKS",
+						"dataSourceType": 118
+					},
+					"password": "",
+					"database": "an_ceshi",
+					"connection": [{
+						"schema": "an_ceshi",
+						"jdbcUrl": "jdbc:mysql:loadbalance://172.16.115.254:19030,172.16.112.99:19030,172.16.113.225:1903",
+						"table": ["an_c11"]
+					}],
+					"sourceIds": [1035],
+					"table": "an_c11",
+					"username": "root",
+					"preSql": []
+				},
+				"name": "starrockswriter"
+			}
+		}],
+		"setting": {
+			"restore": {
+				"maxRowNumForCheckpoint": 0,
+				"isRestore": false,
+				"restoreColumnName": "",
+				"restoreColumnIndex": 0
+			},
+			"errorLimit": {
+				"record": 100
+			},
+			"speed": {
+				"readerChannel": 1,
+				"writerChannel": 1,
+				"bytes": 0,
+				"channel": 1
+			}
+		}
+	}
+}

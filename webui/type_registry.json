@@ -1,0 +1,181 @@
+{
+  "ds_types": {
+    "1": {
+      "label": "MySQL",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 1,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:mysql://HOST:3306/DB?useUnicode=true&characterEncoding=utf8",
+        "username": "root",
+        "password": ""
+      }
+    },
+    "2": {
+      "label": "Oracle",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 2,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:oracle:thin:@//HOST:1521/SERVICE",
+        "username": "system",
+        "password": ""
+      }
+    },
+    "3": {
+      "label": "SQLServer",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 3,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:sqlserver://HOST:1433;DatabaseName=DB",
+        "username": "sa",
+        "password": ""
+      }
+    },
+    "4": {
+      "label": "PostgreSQL",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 4,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:postgresql://HOST:5432/DB",
+        "username": "postgres",
+        "password": ""
+      }
+    },
+    "21": {
+      "label": "GaussDB",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 21,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:postgresql://HOST:PORT/postgres",
+        "username": "postgres",
+        "password": ""
+      }
+    },
+    "25": {
+      "label": "ClickHouse",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 25,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:clickhouse://HOST:8123/DB",
+        "username": "default",
+        "password": ""
+      }
+    },
+    "45": {
+      "label": "HDFS / Hive",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 45,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:hive2://HOST:10000/DB",
+        "username": "",
+        "password": "",
+        "defaultFS": "hdfs://ns1",
+        "hadoopConfig": "{}",
+        "path": "/user/hive/warehouse",
+        "fileType": "orc"
+      }
+    },
+    "118": {
+      "label": "StarRocks",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 118,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:mysql:loadbalance://HOST:PORT,host2:PORT",
+        "username": "root",
+        "password": "",
+        "feNodes": [
+          "HOST:PORT"
+        ],
+        "database": "DB",
+        "url": ""
+      }
+    },
+    "119": {
+      "label": "Doris",
+      "template": {
+        "dataSourceName": "",
+        "dataSourceType": 119,
+        "sourceIds": 1,
+        "dtCenterSourceId": 1,
+        "jdbc": "jdbc:mysql://HOST:PORT",
+        "username": "root",
+        "password": "",
+        "feNodes": [
+          "HOST:PORT"
+        ],
+        "database": "DB"
+      }
+    }
+  },
+  "script_formats": {
+    "data_sync": {
+      "label": "数据同步",
+      "sections": [
+        "script-datasync-section"
+      ]
+    },
+    "virtual_node": {
+      "label": "虚节点",
+      "sections": [
+        "script-virtual-section"
+      ]
+    },
+    "sql": {
+      "label": "SQL 任务",
+      "sections": [
+        "script-sql-section"
+      ]
+    },
+    "SparkSql": {
+      "label": "SparkSql",
+      "sections": [
+        "script-sql-section"
+      ]
+    },
+    "HiveSql": {
+      "label": "HiveSql",
+      "sections": [
+        "script-sql-section"
+      ]
+    },
+    "Python": {
+      "label": "Python",
+      "sections": [
+        "script-sql-section"
+      ]
+    },
+    "Shell": {
+      "label": "Shell",
+      "sections": [
+        "script-sql-section"
+      ]
+    },
+    "FlinkSql": {
+      "label": "FlinkSql",
+      "sections": [
+        "script-sql-section"
+      ]
+    },
+    "MySQL": {
+      "label": "MySQL",
+      "sections": [
+        "script-sql-section"
+      ]
+    }
+  }
+}

@@ -1,0 +1,162 @@
+[
+  {
+    "tenantId": "10835",
+    "tenantName": "夏商"
+  },
+  {
+    "tenantId": "10833",
+    "tenantName": "hy_test001"
+  },
+  {
+    "tenantId": "10831",
+    "tenantName": "新易祥"
+  },
+  {
+    "tenantId": "10825",
+    "tenantName": "TCL测试"
+  },
+  {
+    "tenantId": "10823",
+    "tenantName": "pdx"
+  },
+  {
+    "tenantId": "10819",
+    "tenantName": "AI问数场景"
+  },
+  {
+    "tenantId": "10817",
+    "tenantName": "测试租户"
+  },
+  {
+    "tenantId": "10815",
+    "tenantName": "金融行业演示"
+  },
+  {
+    "tenantId": "10813",
+    "tenantName": "合肥晶合集成"
+  },
+  {
+    "tenantId": "10811",
+    "tenantName": "制造行业演示demo"
+  },
+  {
+    "tenantId": "10807",
+    "tenantName": "禾赛科技数据治理"
+  },
+  {
+    "tenantId": "10805",
+    "tenantName": "吉祥航空"
+  },
+  {
+    "tenantId": "10803",
+    "tenantName": "hskj"
+  },
+  {
+    "tenantId": "10797",
+    "tenantName": "test_test"
+  },
+  {
+    "tenantId": "10775",
+    "tenantName": "数据安全"
+  },
+  {
+    "tenantId": "10727",
+    "tenantName": "中电信息"
+  },
+  {
+    "tenantId": "10719",
+    "tenantName": "培训演示"
+  },
+  {
+    "tenantId": "10717",
+    "tenantName": "人力行业demo"
+  },
+  {
+    "tenantId": "10679",
+    "tenantName": "河南省农业农村用地监管项目"
+  },
+  {
+    "tenantId": "10675",
+    "tenantName": "高校行业演示"
+  },
+  {
+    "tenantId": "10627",
+    "tenantName": "汽车行业demo"
+  },
+  {
+    "tenantId": "10609",
+    "tenantName": "建筑行业演示demo"
+  },
+  {
+    "tenantId": "10591",
+    "tenantName": "能源行业"
+  },
+  {
+    "tenantId": "10587",
+    "tenantName": "医疗行业演示demo"
+  },
+  {
+    "tenantId": "10579",
+    "tenantName": "零售行业演示Demo"
+  },
+  {
+    "tenantId": "10529",
+    "tenantName": "厦门工学院"
+  },
+  {
+    "tenantId": "10517",
+    "tenantName": "东呈酒店"
+  },
+  {
+    "tenantId": "10493",
+    "tenantName": "大宗集团贸易demo"
+  },
+  {
+    "tenantId": "10479",
+    "tenantName": "客成测试专用"
+  },
+  {
+    "tenantId": "10477",
+    "tenantName": "技术支持专用"
+  },
+  {
+    "tenantId": "10475",
+    "tenantName": "运维测试专用"
+  },
+  {
+    "tenantId": "10471",
+    "tenantName": "测试专用租户"
+  },
+  {
+    "tenantId": "10469",
+    "tenantName": "开发专用"
+  },
+  {
+    "tenantId": "10467",
+    "tenantName": "产品经理专用"
+  },
+  {
+    "tenantId": "10463",
+    "tenantName": "客户试用专用"
+  },
+  {
+    "tenantId": "10457",
+    "tenantName": "售前操作(售前演示专用)"
+  },
+  {
+    "tenantId": "10453",
+    "tenantName": "君龙人寿"
+  },
+  {
+    "tenantId": "10451",
+    "tenantName": "基础检测"
+  },
+  {
+    "tenantId": "10449",
+    "tenantName": "售前演示Demo环境"
+  },
+  {
+    "tenantId": "1",
+    "tenantName": "DT_demo(运维专用)"
+  }
+]

@@ -1,0 +1,146 @@
+{
+	"job": {
+		"content": [{
+			"reader": {
+				"parameter": {
+					"password": "oracle",
+					"customSql": "",
+					"startLocation": "",
+					"dtCenterSourceId": 3981,
+					"increColumn": "",
+					"column": [{
+						"customConverterType": "NUMBER(38,0)",
+						"name": "AAID",
+						"isPart": false,
+						"type": "NUMBER(38,0)",
+						"key": "AAID"
+					}, {
+						"customConverterType": "NUMBER(38,0)",
+						"name": "DOC_ID",
+						"isPart": false,
+						"type": "NUMBER(38,0)",
+						"key": "DOC_ID"
+					}, {
+						"customConverterType": "VARCHAR2",
+						"name": "TAG",
+						"isPart": false,
+						"type": "VARCHAR2",
+						"key": "TAG"
+					}, {
+						"customConverterType": "NUMBER",
+						"name": "ANON_ACTION_TYPE_ID",
+						"isPart": false,
+						"type": "NUMBER",
+						"key": "ANON_ACTION_TYPE_ID"
+					}, {
+						"customConverterType": "VARCHAR2",
+						"name": "ANON_VALUE",
+						"isPart": false,
+						"type": "VARCHAR2",
+						"key": "ANON_VALUE"
+					}, {
+						"customConverterType": "VARCHAR2",
+						"name": "TAG_DESC",
+						"isPart": false,
+						"type": "VARCHAR2",
+						"key": "TAG_DESC"
+					}],
+					"dtCenterSourceIds": [3981],
+					"connection": [{
+						"sourceId": 3095,
+						"schema": "ORDDATA",
+						"password": "oracle",
+						"jdbcUrl": ["jdbc:oracle:thin:@//172.16.124.43:31521/ORCLPDB"],
+						"table": ["ORDDCM_ANON_ATTRS"],
+						"username": "drpeco"
+					}],
+					"sourceIds": [3095],
+					"username": "drpeco",
+					"dataSourceInfo": {
+						"dataSourceName": "oeacle",
+						"dataSourceType": 2
+					}
+				},
+				"name": "oraclereader"
+			},
+			"writer": {
+				"parameter": {
+					"schema": "ORDDATA",
+					"postSql": [],
+					"dtCenterSourceId": 3981,
+					"session": [],
+					"column": [{
+						"customConverterType": "NUMBER(38,0)",
+						"name": "AAID",
+						"isPart": false,
+						"type": "NUMBER(38,0)",
+						"key": "AAID"
+					}, {
+						"customConverterType": "NUMBER(38,0)",
+						"name": "DOC_ID",
+						"isPart": false,
+						"type": "NUMBER(38,0)",
+						"key": "DOC_ID"
+					}, {
+						"customConverterType": "VARCHAR2",
+						"name": "TAG",
+						"isPart": false,
+						"type": "VARCHAR2",
+						"key": "TAG"
+					}, {
+						"customConverterType": "NUMBER",
+						"name": "ANON_ACTION_TYPE_ID",
+						"isPart": false,
+						"type": "NUMBER",
+						"key": "ANON_ACTION_TYPE_ID"
+					}, {
+						"customConverterType": "VARCHAR2",
+						"name": "ANON_VALUE",
+						"isPart": false,
+						"type": "VARCHAR2",
+						"key": "ANON_VALUE"
+					}, {
+						"customConverterType": "VARCHAR2",
+						"name": "TAG_DESC",
+						"isPart": false,
+						"type": "VARCHAR2",
+						"key": "TAG_DESC"
+					}],
+					"dtCenterSourceIds": [3981],
+					"writeMode": "insert",
+					"dataSourceInfo": {
+						"dataSourceName": "oeacle",
+						"dataSourceType": 2
+					},
+					"password": "oracle",
+					"connection": [{
+						"schema": "ORDDATA",
+						"jdbcUrl": "jdbc:oracle:thin:@//172.16.124.43:31521/ORCLPDB",
+						"table": ["ORDDCM_ANON_ATTRS_WRK"]
+					}],
+					"sourceIds": [3095],
+					"username": "drpeco",
+					"preSql": []
+				},
+				"name": "oraclewriter"
+			}
+		}],
+		"setting": {
+			"restore": {
+				"maxRowNumForCheckpoint": 0,
+				"isRestore": false,
+				"restoreColumnName": "",
+				"restoreColumnIndex": 0
+			},
+			"errorLimit": {
+				"record": 100
+			},
+			"speed": {
+				"readerChannel": 1,
+				"writerChannel": 1,
+				"bytes": 0,
+				"channel": 1
+			}
+		}
+	}
+}

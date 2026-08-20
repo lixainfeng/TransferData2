@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "source_platform": "sample",
+    "source_version": "1.0",
+    "exported_at": "2026-08-12T16:00:00"
+  },
+  "global_config": {
+    "tenant_id": "10719",
+    "tenant_name": "default",
+    "project_id": "695",
+    "project_name": "zy_test",
+    "node_pid": "33357",
+    "yarn_resource": "saas"
+  },
+  "datasources": [
+    {
+      "name": "zy_test_MYSQL",
+      "ds_type": "mysql",
+      "data_source_type_id": 1,
+      "source_ids": 0,
+      "dt_center_source_id": 0,
+      "jdbc": "jdbc:mysql://172.16.122.28:3306/drpeco",
+      "username": "drpeco",
+      "password": "DT@Stack#123",
+      "path": "",
+      "file_type": "",
+      "partition": "",
+      "default_fs": "",
+      "hadoop_config": "",
+      "extra": {}
+    },
+    {
+      "name": "zy_test_HADOOP",
+      "ds_type": "hdfs",
+      "data_source_type_id": 45,
+      "source_ids": 0,
+      "dt_center_source_id": 0,
+      "jdbc": "",
+      "username": "",
+      "password": "",
+      "path": "/user/hive/warehouse/zy_test",
+      "file_type": "orc",
+      "partition": "pt",
+      "default_fs": "hdfs://172.16.122.28:8020",
+      "hadoop_config": "{\"hive.metastore.uris\":\"thrift://172.16.122.28:9083\"}",
+      "extra": {}
+    },
+    {
+      "name": "zy_test_POSTGRESQL",
+      "ds_type": "postgresql",
+      "data_source_type_id": 5,
+      "source_ids": 0,
+      "dt_center_source_id": 0,
+      "jdbc": "jdbc:postgresql://172.16.122.28:5432/drpeco",
+      "username": "drpeco",
+      "password": "DT@Stack#123",
+      "path": "",
+      "file_type": "",
+      "partition": "",
+      "default_fs": "",
+      "hadoop_config": "",
+      "extra": {}
+    }
+  ],
+  "tasks": [
+    {
+      "name": "root",
+      "task_type": "虚节点",
+      "schedule": {
+        "time": "00:00",
+        "sched_type": "天",
+        "cron_expr": ""
+      },
+      "dependencies": [],
+      "target_project": "",
+      "sync_content": null,
+      "sql_content": null,
+      "is_virtual": true
+    },
+    {
+      "name": "mysql2hdfs_students",
+      "task_type": "数据同步",
+      "schedule": {
+        "time": "00:30",
+        "sched_type": "天",
+        "cron_expr": ""
+      },
+      "dependencies": [
+        "root"
+      ],
+      "target_project": "zy_test",
+      "sync_content": {
+        "fields": [
+          {
+            "source_name": "zy_test_MYSQL",
+            "source_type": "mysql",
+            "source_table": "students",
+            "source_column": "id",
+            "source_column_type": "int",
+            "is_mapped": "是",
+            "target_name": "zy_test_HADOOP",
+            "target_type": "hdfs",
+            "target_table": "students",
+            "target_column": "id",
+            "target_column_type": "int"
+          },
+          {
+            "source_name": "zy_test_MYSQL",
+            "source_type": "mysql",
+            "source_table": "students",
+            "source_column": "name",
+            "source_column_type": "varchar",
+            "is_mapped": "是",
+            "target_name": "zy_test_HADOOP",
+            "target_type": "hdfs",
+            "target_table": "students",
+            "target_column": "name",
+            "target_column_type": "string"
+          },
+          {
+            "source_name": "zy_test_MYSQL",
+            "source_type": "mysql",
+            "source_table": "students",
+            "source_column": "age",
+            "source_column_type": "int",
+            "is_mapped": "是",
+            "target_name": "zy_test_HADOOP",
+            "target_type": "hdfs",
+            "target_table": "students",
+            "target_column": "age",
+            "target_column_type": "int"
+          },
+          {
+            "source_name": "zy_test_MYSQL",
+            "source_type": "mysql",
+            "source_table": "students",
+            "source_column": "score",
+            "source_column_type": "decimal",
+            "is_mapped": "是",
+            "target_name": "zy_test_HADOOP",
+            "target_type": "hdfs",
+            "target_table": "students",
+            "target_column": "score",
+            "target_column_type": "double"
+          }
+        ],
+        "partition_field": {
+          "分区字段名": "pt",
+          "分区字段类型": "string",
+          "目标表表名": "students"
+        }
+      },
+      "sql_content": null,
+      "is_virtual": false
+    },
+    {
+      "name": "mysql2pg_orders",
+      "task_type": "数据同步",
+      "schedule": {
+        "time": "01:00",
+        "sched_type": "天",
+        "cron_expr": ""
+      },
+      "dependencies": [
+        "root"
+      ],
+      "target_project": "zy_test",
+      "sync_content": {
+        "fields": [
+          {
+            "source_name": "zy_test_MYSQL",
+            "source_type": "mysql",
+            "source_table": "orders",
+            "source_column": "order_id",
+            "source_column_type": "int",
+            "is_mapped": "是",
+            "target_name": "zy_test_POSTGRESQL",
+            "target_type": "postgresql",
+            "target_table": "orders",
+            "target_column": "order_id",
+            "target_column_type": "int"
+          },
+          {
+            "source_name": "zy_test_MYSQL",
+            "source_type": "mysql",
+            "source_table": "orders",
+            "source_column": "amount",
+            "source_column_type": "decimal",
+            "is_mapped": "是",
+            "target_name": "zy_test_POSTGRESQL",
+            "target_type": "postgresql",
+            "target_table": "orders",
+            "target_column": "amount",
+            "target_column_type": "decimal"
+          }
+        ],
+        "partition_field": null
+      },
+      "sql_content": null,
+      "is_virtual": false
+    },
+    {
+      "name": "etl_daily_report",
+      "task_type": "SparkSql",
+      "schedule": {
+        "time": "02:00",
+        "sched_type": "天",
+        "cron_expr": ""
+      },
+      "dependencies": [
+        "mysql2hdfs_students",
+        "mysql2pg_orders"
+      ],
+      "target_project": "zy_test",
+      "sync_content": null,
+      "sql_content": {
+        "sql_text": "INSERT OVERWRITE TABLE daily_report PARTITION (pt='${bdp.system.bizdate}')\nSELECT\n  s.id,\n  s.name,\n  s.age,\n  COALESCE(SUM(o.amount), 0) AS total_amount\nFROM students s\nLEFT JOIN orders o ON s.id = o.order_id\nGROUP BY s.id, s.name, s.age",
+        "task_params": "spark.executor.cores=2\nspark.executor.memory=2g\nspark.executor.instances=2"
+      },
+      "is_virtual": false
+    }
+  ]
+}

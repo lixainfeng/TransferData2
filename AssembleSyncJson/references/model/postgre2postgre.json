@@ -1,0 +1,110 @@
+{
+	"job": {
+		"content": [{
+			"reader": {
+				"parameter": {
+					"password": "Gauss@123",
+					"customSql": "",
+					"startLocation": "",
+					"dtCenterSourceId": 2181,
+					"increColumn": "",
+					"column": [{
+						"customConverterType": "int4",
+						"name": "id",
+						"isPart": false,
+						"type": "int4",
+						"key": "id"
+					}, {
+						"customConverterType": "varchar(19) ",
+						"name": "name",
+						"isPart": false,
+						"type": "varchar(19) ",
+						"key": "name"
+					}, {
+						"customConverterType": "int4",
+						"name": "age",
+						"isPart": false,
+						"type": "int4",
+						"key": "age"
+					}],
+					"dtCenterSourceIds": [2181],
+					"connection": [{
+						"sourceId": 3103,
+						"schema": "gaussdb",
+						"password": "Gauss@123",
+						"jdbcUrl": ["jdbc:postgresql://172.16.124.40:31432/postgres"],
+						"table": ["mydml_01"],
+						"username": "gaussdb"
+					}],
+					"sourceIds": [3103],
+					"username": "gaussdb",
+					"dataSourceInfo": {
+						"dataSourceName": "gaussdb",
+						"dataSourceType": 4
+					}
+				},
+				"name": "postgresqlreader"
+			},
+			"writer": {
+				"parameter": {
+					"schema": "gaussdb",
+					"postSql": [],
+					"dtCenterSourceId": 2181,
+					"session": [],
+					"column": [{
+						"customConverterType": "int4",
+						"name": "id",
+						"isPart": false,
+						"type": "int4",
+						"key": "id"
+					}, {
+						"customConverterType": "varchar(19) ",
+						"name": "name",
+						"isPart": false,
+						"type": "varchar(19) ",
+						"key": "name"
+					}, {
+						"customConverterType": "int4",
+						"name": "age",
+						"isPart": false,
+						"type": "int4",
+						"key": "age"
+					}],
+					"dtCenterSourceIds": [2181],
+					"writeMode": "insert",
+					"dataSourceInfo": {
+						"dataSourceName": "gaussdb",
+						"dataSourceType": 4
+					},
+					"password": "Gauss@123",
+					"connection": [{
+						"schema": "gaussdb",
+						"jdbcUrl": "jdbc:postgresql://172.16.124.40:31432/postgres",
+						"table": ["mydml_03"]
+					}],
+					"sourceIds": [3103],
+					"username": "gaussdb",
+					"preSql": []
+				},
+				"name": "postgresqlwriter"
+			}
+		}],
+		"setting": {
+			"restore": {
+				"maxRowNumForCheckpoint": 0,
+				"isRestore": false,
+				"restoreColumnName": "",
+				"restoreColumnIndex": 0
+			},
+			"errorLimit": {
+				"record": 100
+			},
+			"speed": {
+				"readerChannel": 1,
+				"writerChannel": 1,
+				"bytes": 0,
+				"channel": 1
+			}
+		}
+	}
+}

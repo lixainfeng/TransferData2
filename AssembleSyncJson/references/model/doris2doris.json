@@ -1,0 +1,104 @@
+{
+	"job": {
+		"content": [{
+			"reader": {
+				"parameter": {
+					"dtCenterSourceId": 2061,
+					"feNodes": ["172.16.124.71:18030"],
+					"column": [{
+						"customConverterType": "DATEV2",
+						"name": "sale_date",
+						"isPart": false,
+						"type": "DATEV2",
+						"key": "sale_date"
+					}, {
+						"customConverterType": "BIGINT",
+						"name": "sale_id",
+						"isPart": false,
+						"type": "BIGINT",
+						"key": "sale_id"
+					}],
+					"dtCenterSourceIds": [2061],
+					"dataSourceInfo": {
+						"dataSourceName": "dt_batch3_DORIS",
+						"dataSourceType": 119
+					},
+					"password": "",
+					"database": "aitgtest",
+					"customSql": "",
+					"startLocation": "",
+					"increColumn": "",
+					"connection": [{
+						"sourceId": 1057,
+						"schema": "aitgtest",
+						"password": "",
+						"jdbcUrl": ["jdbc:mysql://172.16.124.70:19030"],
+						"table": ["sales_info"],
+						"username": "root"
+					}],
+					"table": "sales_info",
+					"sourceIds": [1057],
+					"username": "root"
+				},
+				"name": "dorisreader"
+			},
+			"writer": {
+				"parameter": {
+					"schema": "aitgtest",
+					"postSql": [],
+					"dtCenterSourceId": 2061,
+					"session": [],
+					"feNodes": ["172.16.124.71:18030"],
+					"column": [{
+						"customConverterType": "INT",
+						"name": "id",
+						"isPart": false,
+						"type": "INT",
+						"key": "id"
+					}, {
+						"customConverterType": "VARCHAR",
+						"name": "name",
+						"isPart": false,
+						"type": "VARCHAR",
+						"key": "name"
+					}],
+					"dtCenterSourceIds": [2061],
+					"writeMode": "",
+					"dataSourceInfo": {
+						"dataSourceName": "dt_batch3_DORIS",
+						"dataSourceType": 119
+					},
+					"password": "",
+					"database": "aitgtest",
+					"connection": [{
+						"schema": "aitgtest",
+						"jdbcUrl": "jdbc:mysql://172.16.124.70:19030",
+						"table": ["test_003"]
+					}],
+					"sourceIds": [1057],
+					"table": "test_003",
+					"username": "root",
+					"preSql": []
+				},
+				"name": "doriswriter"
+			}
+		}],
+		"setting": {
+			"restore": {
+				"maxRowNumForCheckpoint": 0,
+				"isRestore": false,
+				"restoreColumnName": "",
+				"restoreColumnIndex": 0
+			},
+			"errorLimit": {
+				"record": 100
+			},
+			"speed": {
+				"readerChannel": 1,
+				"writerChannel": 1,
+				"bytes": 0,
+				"channel": 1
+			}
+		}
+	}
+}

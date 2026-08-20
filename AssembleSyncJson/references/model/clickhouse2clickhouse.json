@@ -1,0 +1,95 @@
+{
+	"job": {
+		"content": [{
+			"reader": {
+				"parameter": {
+					"password": "DT@Stack#123",
+					"customSql": "",
+					"startLocation": "",
+					"dtCenterSourceId": 4585,
+					"increColumn": "",
+					"column": [{
+						"customConverterType": "Int32",
+						"name": "ID",
+						"isPart": false,
+						"type": "Int32",
+						"key": "ID"
+					}, {
+						"customConverterType": "DateTime",
+						"name": "birthday",
+						"isPart": false,
+						"type": "DateTime",
+						"key": "birthday"
+					}],
+					"dtCenterSourceIds": [4585],
+					"connection": [{
+						"sourceId": 3101,
+						"password": "DT@Stack#123",
+						"jdbcUrl": ["jdbc:clickhouse://172.16.124.100:32065"],
+						"table": ["user_birthday"],
+						"username": "root"
+					}],
+					"sourceIds": [3101],
+					"username": "root",
+					"dataSourceInfo": {
+						"dataSourceName": "ceshiii",
+						"dataSourceType": 25
+					}
+				},
+				"name": "clickhousereader"
+			},
+			"writer": {
+				"parameter": {
+					"postSql": [],
+					"password": "DT@Stack#123",
+					"dtCenterSourceId": 4585,
+					"session": [],
+					"column": [{
+						"customConverterType": "Int32",
+						"name": "ID",
+						"isPart": false,
+						"type": "Int32",
+						"key": "ID"
+					}, {
+						"customConverterType": "DateTime",
+						"name": "birthday",
+						"isPart": false,
+						"type": "DateTime",
+						"key": "birthday"
+					}],
+					"dtCenterSourceIds": [4585],
+					"connection": [{
+						"jdbcUrl": "jdbc:clickhouse://172.16.124.100:32065",
+						"table": ["user_birthday2"]
+					}],
+					"writeMode": "insert",
+					"sourceIds": [3101],
+					"username": "root",
+					"preSql": [],
+					"dataSourceInfo": {
+						"dataSourceName": "ceshiii",
+						"dataSourceType": 25
+					}
+				},
+				"name": "clickhousewriter"
+			}
+		}],
+		"setting": {
+			"restore": {
+				"maxRowNumForCheckpoint": 0,
+				"isRestore": false,
+				"restoreColumnName": "",
+				"restoreColumnIndex": 0
+			},
+			"errorLimit": {
+				"record": 100
+			},
+			"speed": {
+				"readerChannel": 1,
+				"writerChannel": 1,
+				"bytes": 0,
+				"channel": 1
+			}
+		}
+	}
+}
